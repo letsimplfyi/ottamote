@@ -15,13 +15,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,6 +50,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -314,12 +314,14 @@ private fun StatusPanel(text: String, isError: Boolean) {
     val page = MaterialTheme.colorScheme.background
     val danger = if (isSystemInDarkTheme()) DangerDark else DangerLight
     Row(
-        modifier = Modifier.fillMaxWidth().border(2.dp, ink, Square),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(2.dp, ink, Square)
+            .drawBehind {
+                if (isError) drawRect(color = danger, size = Size(8.dp.toPx(), size.height))
+            },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (isError) {
-            Box(Modifier.width(8.dp).fillMaxHeight().background(danger))
-        }
         Box(Modifier.background(ink).padding(horizontal = 10.dp, vertical = 12.dp)) {
             Text("STATUS", style = mono(MaterialTheme.typography.labelSmall), fontWeight = FontWeight.Bold, color = page)
         }
