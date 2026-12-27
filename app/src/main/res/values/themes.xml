@@ -1,0 +1,15 @@
+<resources>
+    <style name="Theme.Ottamote" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_screen</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowSplashScreenBackground">@color/page</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
+    </style>
+
+    <style name="Theme.Ottamote.App" parent="Theme.Ottamote">
+        <item name="android:windowBackground">@color/page</item>
+    </style>
+</resources>

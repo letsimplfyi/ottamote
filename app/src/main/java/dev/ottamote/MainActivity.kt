@@ -2,6 +2,7 @@ package dev.ottamote
 
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
+import dev.ottamote.R
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
@@ -51,8 +52,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
@@ -77,8 +81,22 @@ private val MutedDark = Color(0xFFB8B8B8)
 private val Line = Color(0xFF767676)
 private val DangerLight = Color(0xFFCC3311)
 private val DangerDark = Color(0xFFEE8866)
+private val DangerFill = Color(0xFFEE8866)
+private val CrayonInk = Color(0xFF111111)
 
 private val Square = RoundedCornerShape(0.dp)
+private fun Modifier.dashedBorder(width: androidx.compose.ui.unit.Dp, color: Color): Modifier = drawBehind {
+    val stroke = width.toPx()
+    drawRect(
+        color = color,
+        topLeft = Offset(stroke / 2, stroke / 2),
+        size = Size(size.width - stroke, size.height - stroke),
+        style = Stroke(
+            width = stroke,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
+        ),
+    )
+}
 private fun mono(style: TextStyle) = style.copy(fontFamily = FontFamily.Monospace)
 
 private object Keys {
@@ -122,6 +140,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var controller: TvRemoteController
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_Ottamote_App)
         super.onCreate(savedInstanceState)
         controller = TvRemoteController(this)
         setContent {
@@ -211,7 +230,18 @@ private fun OttamoteScreen(controller: TvRemoteController) {
             ) {
                 Header(stage = state.stage)
 
-                StatusPanel(text = setupError ?: state.status, isError = setupError != null || state.isError)
+                val isError = setupError != null || state.isError
+                StatusPanel(
+                    text = setupError ?: state.status,
+                    isError = isError,
+                    glyph = when {
+                        isError -> BrandGlyph.ERROR
+                        state.stage == RemoteUiState.Stage.CONNECTED -> BrandGlyph.CHECK
+                        state.stage == RemoteUiState.Stage.PAIRING ||
+                            state.stage == RemoteUiState.Stage.CONNECTING -> BrandGlyph.CLOCK
+                        else -> BrandGlyph.INFO
+                    },
+                )
 
                 if (state.stage != RemoteUiState.Stage.CONNECTED) {
                     SetupPanel(
@@ -299,17 +329,24 @@ private fun StatusChip(stage: RemoteUiState.Stage) {
             .background(if (live) ink else page)
             .padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
-        Text(
-            label,
-            style = mono(MaterialTheme.typography.labelSmall),
-            fontWeight = FontWeight.Bold,
-            color = if (live) page else ink,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            BrandIcon(
+                glyph = if (live) BrandGlyph.CHECK else if (stage == RemoteUiState.Stage.IDLE) BrandGlyph.INFO else BrandGlyph.CLOCK,
+                tint = if (live) page else ink,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                label,
+                style = mono(MaterialTheme.typography.labelSmall),
+                fontWeight = FontWeight.Bold,
+                color = if (live) page else ink,
+            )
+        }
     }
 }
 
 @Composable
-private fun StatusPanel(text: String, isError: Boolean) {
+private fun StatusPanel(text: String, isError: Boolean, glyph: BrandGlyph) {
     val ink = MaterialTheme.colorScheme.onBackground
     val page = MaterialTheme.colorScheme.background
     val danger = if (isSystemInDarkTheme()) DangerDark else DangerLight
@@ -325,9 +362,17 @@ private fun StatusPanel(text: String, isError: Boolean) {
         Box(Modifier.background(ink).padding(horizontal = 10.dp, vertical = 12.dp)) {
             Text("STATUS", style = mono(MaterialTheme.typography.labelSmall), fontWeight = FontWeight.Bold, color = page)
         }
+        BrandIcon(
+            glyph,
+            tint = if (isError) danger else ink,
+            modifier = Modifier.padding(start = 12.dp).size(18.dp),
+        )
         Text(
             text,
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 10.dp, vertical = 10.dp)
+                .semantics { if (isError) contentDescription = "Error: $text" },
             style = mono(MaterialTheme.typography.bodySmall),
             color = if (isError) danger else MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -459,7 +504,7 @@ private fun RemotePad(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text("REMOTE  ·  $host", style = mono(MaterialTheme.typography.titleSmall), fontWeight = FontWeight.Bold)
-            TextButton("DISCONNECT", onClick = onDisconnect)
+            TextButton("DISCONNECT", destructive = true, onClick = onDisconnect)
         }
         Box(Modifier.fillMaxWidth().height(2.dp).background(ink))
 
@@ -533,17 +578,24 @@ private fun BrandButton(
 }
 
 @Composable
-private fun TextButton(label: String, onClick: () -> Unit) {
+private fun TextButton(label: String, destructive: Boolean = false, onClick: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onBackground
+    val content = if (destructive) CrayonInk else ink
     Surface(
         onClick = onClick,
         shape = Square,
-        color = MaterialTheme.colorScheme.background,
-        border = BorderStroke(1.dp, ink),
-        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 36.dp),
+        color = if (destructive) DangerFill else MaterialTheme.colorScheme.background,
+        modifier = Modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 36.dp)
+            .then(if (destructive) Modifier.dashedBorder(2.dp, CrayonInk) else Modifier.border(1.dp, ink, Square)),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp)) {
-            Text(label, style = mono(MaterialTheme.typography.labelSmall), fontWeight = FontWeight.Bold)
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (destructive) BrandIcon(BrandGlyph.ALERT, tint = CrayonInk, modifier = Modifier.size(14.dp))
+            Text(label, style = mono(MaterialTheme.typography.labelSmall), fontWeight = FontWeight.Bold, color = content)
         }
     }
 }

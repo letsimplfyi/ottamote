@@ -29,7 +29,9 @@ Pairing opens a visible code prompt on the TV. Keys are sent only after the user
 
 ## Visual style
 
-The interface follows the reference at <https://brand.letsimpl.fyi/>: high-contrast monochrome, system monospace typography, square corners, and strong rules. No brand assets are reused.
+The interface follows the reference at <https://brand.letsimpl.fyi/>: high-contrast monochrome, system monospace typography, square corners, 2px ink rules, 24px square-cap stroke icons, and status colour encoded by icon plus an 8px left bar (never colour alone). No brand assets are reused.
+
+Ottamote's mark is a bold round **O** that doubles as a circular remote body (D-pad, round OK button, two shortcut dots and signal arcs), drawn from scratch as vector resources: an adaptive launcher icon (black background, white glyph, theme-aware monochrome variant) and a theme-aware splash screen using the Android SplashScreen API on 12+ with a matching cold-start layer on older versions. The full identity kit lives in the `letsimplfyi/brand` repo (`assets/ottamote/`).
 
 ## Scope
 
@@ -37,10 +39,13 @@ This cut covers manual-IP pairing, Android TV Remote v2 key injection, and hold/
 
 ## Build
 
-The project uses Android Gradle Plugin, Kotlin, Compose, Bouncy Castle for a self-signed client certificate, and AndroidX Security Crypto for credential storage. Build with an Android SDK containing API 35:
+The project uses Android Gradle Plugin, Kotlin, Compose, Bouncy Castle for a self-signed client certificate, and AndroidX Security Crypto for credential storage.
+
+With Nix, `flake.nix` provides JDK 17 and a minimal Android SDK (API 35, build-tools 35.0.0, platform-tools, cmdline-tools — no emulator, NDK, or system images), plus an `ottamote-gradlew` wrapper that passes the NixOS AAPT2 override:
 
 ```sh
-./gradlew :app:testDebugUnitTest :app:assembleDebug
+nix develop
+ottamote-gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+Without Nix, set `ANDROID_HOME` to an SDK with API 35 and run `./gradlew :app:testDebugUnitTest :app:assembleDebug`. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.

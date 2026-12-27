@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original round O / D-pad remote mark, shared with the Ottamote brand kit; all ink inside the 72dp adaptive safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="18">
+        <group android:scaleX="1.125" android:scaleY="1.125">
+            <path
+                android:fillColor="@color/ink"
+                android:fillType="evenOdd"
+                android:pathData="M4 36A24 24 0 1 0 52 36A24 24 0 1 0 4 36ZM9.5 36A18.5 18.5 0 1 0 46.5 36A18.5 18.5 0 1 0 9.5 36ZM28 21L22.5 29L33.5 29ZM28 51L22.5 43L33.5 43ZM13 36L21 30.5L21 41.5ZM43 36L35 30.5L35 41.5ZM23.5 36A4.5 4.5 0 1 0 32.5 36A4.5 4.5 0 1 0 23.5 36ZM17.9 47A2.1 2.1 0 1 0 22.1 47A2.1 2.1 0 1 0 17.9 47ZM33.9 47A2.1 2.1 0 1 0 38.1 47A2.1 2.1 0 1 0 33.9 47ZM42.15 11.49L43.62 12.4L45.03 13.4L46.38 14.48L47.66 15.64L48.86 16.88L49.99 18.19L51.04 19.57L52 21L52.87 22.5L53.65 24.04L54.33 25.63L54.91 27.25L51.78 28.27L51.26 26.84L50.66 25.43L49.97 24.07L49.2 22.75L48.35 21.48L47.43 20.27L46.43 19.11L45.37 18.02L44.24 16.99L43.05 16.03L41.8 15.15L40.5 14.35ZM44.65 7.16L46.38 8.23L48.04 9.41L49.63 10.68L51.13 12.05L52.55 13.5L53.88 15.04L55.11 16.66L56.24 18.35L57.26 20.11L58.18 21.93L58.98 23.8L59.67 25.71L56.53 26.73L55.91 25L55.19 23.32L54.36 21.69L53.44 20.1L52.42 18.58L51.31 17.12L50.12 15.73L48.84 14.42L47.48 13.19L46.05 12.04L44.56 10.98L43 10.02Z" />
+        </group>
+    </group>
+</vector>

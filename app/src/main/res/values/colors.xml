@@ -1,0 +1,6 @@
+<resources>
+    <color name="page">#FFFFFFFF</color>
+    <color name="ink">#FF000000</color>
+    <color name="line">#FF767676</color>
+    <color name="danger">#FFCC3311</color>
+</resources>
