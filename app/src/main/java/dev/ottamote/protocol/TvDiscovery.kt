@@ -139,6 +139,6 @@ internal class TvDiscovery(context: Context) : Closeable {
     }
 
     companion object {
-        const val SERVICE_TYPE = "_androidtvremote2._tcp"
+        const val SERVICE_TYPE = "_androidtvremote2._tcp."
     }
 }
