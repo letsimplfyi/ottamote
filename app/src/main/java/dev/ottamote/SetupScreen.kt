@@ -188,7 +188,7 @@ private fun StatusBanner(text: String, isError: Boolean, stage: RemoteUiState.St
     val ink = MaterialTheme.colorScheme.onBackground
     val page = MaterialTheme.colorScheme.background
     val glyph = when {
-        isError -> BrandGlyph.ERROR
+        isError -> BrandGlyph.INFO
         stage == RemoteUiState.Stage.CONNECTING || stage == RemoteUiState.Stage.PAIRING -> BrandGlyph.CLOCK
         else -> BrandGlyph.INFO
     }
