@@ -62,18 +62,18 @@ internal class PairingClient(
 internal class PairingSession internal constructor(
     private val socket: SSLSocket,
     private val identity: ClientIdentity,
-    private val peerCertificate: X509Certificate,
+    val peerCertificate: X509Certificate,
     private val host: String,
     private val identityStore: ClientIdentityStore,
 ) : Closeable {
-    suspend fun finish(code: String) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    suspend fun finish(code: String, tvName: String = "Android TV") = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         require(code.matches(Regex("[0-9a-fA-F]{6}"))) { "Enter the six-character code shown on the TV" }
         try {
             val secret = pairingSecret(code.uppercase(), identity.certificate, peerCertificate)
             ProtoFrames.write(socket.outputStream, AndroidTvProtocol.pairingSecret(secret))
             val response = ProtoFrames.read(socket.inputStream) ?: throw IOException("TV closed the pairing connection")
             when (val reply = AndroidTvProtocol.parsePairingReply(response)) {
-                AndroidTvProtocol.PairingReply.SecretAcknowledged -> identityStore.savePairedTv(host, peerCertificate)
+                AndroidTvProtocol.PairingReply.SecretAcknowledged -> identityStore.savePairedTv(tvName, host, peerCertificate)
                 is AndroidTvProtocol.PairingReply.Failure -> throw IOException("TV rejected pairing (status ${reply.status})")
                 is AndroidTvProtocol.PairingReply.Unexpected -> throw IOException("Unexpected TV pairing response: ${reply.field}")
                 else -> throw IOException("TV did not confirm pairing")

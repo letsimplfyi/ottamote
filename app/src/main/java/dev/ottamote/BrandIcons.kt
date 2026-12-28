@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 
 /** Clean-room 24x24 stroke icons: 2px square caps, miter joins, no fills. */
 internal enum class BrandGlyph {
-    ERROR, CHECK, ALERT, INFO, CLOCK, SETTINGS;
+    ERROR, CHECK, ALERT, INFO, CLOCK, SETTINGS, TV, REFRESH, BACK, CLOSE, TRASH, SIGNAL, HEART;
 
     fun buildPath(): Path = Path().apply {
         when (this@BrandGlyph) {
@@ -46,6 +46,42 @@ internal enum class BrandGlyph {
                 moveTo(10f, 17f); lineTo(20f, 17f)
                 moveTo(14f, 4f); lineTo(14f, 10f)
                 moveTo(6f, 14f); lineTo(6f, 20f)
+            }
+            TV -> {
+                moveTo(2f, 5f); lineTo(22f, 5f); lineTo(22f, 18f); lineTo(2f, 18f); close()
+                moveTo(8f, 21f); lineTo(16f, 21f)
+                moveTo(12f, 18f); lineTo(12f, 21f)
+            }
+            REFRESH -> {
+                moveTo(20f, 12f); lineTo(20f, 7f); lineTo(15f, 7f)
+                moveTo(4f, 12f); lineTo(4f, 17f); lineTo(9f, 17f)
+                moveTo(5f, 8f); lineTo(9f, 4f); lineTo(15f, 4f); lineTo(19f, 7f)
+                moveTo(19f, 16f); lineTo(15f, 20f); lineTo(9f, 20f); lineTo(5f, 17f)
+            }
+            BACK -> {
+                moveTo(20f, 12f); lineTo(4f, 12f)
+                moveTo(11f, 5f); lineTo(4f, 12f); lineTo(11f, 19f)
+            }
+            CLOSE -> {
+                moveTo(5f, 5f); lineTo(19f, 19f)
+                moveTo(19f, 5f); lineTo(5f, 19f)
+            }
+            TRASH -> {
+                moveTo(4f, 7f); lineTo(20f, 7f)
+                moveTo(9f, 7f); lineTo(9f, 4f); lineTo(15f, 4f); lineTo(15f, 7f)
+                moveTo(6f, 7f); lineTo(7f, 21f); lineTo(17f, 21f); lineTo(18f, 7f)
+                moveTo(10f, 11f); lineTo(10f, 18f)
+                moveTo(14f, 11f); lineTo(14f, 18f)
+            }
+            SIGNAL -> {
+                moveTo(4f, 17f); lineTo(4f, 17.01f)
+                moveTo(8f, 17f); lineTo(8f, 13f)
+                moveTo(13f, 17f); lineTo(13f, 9f)
+                moveTo(18f, 17f); lineTo(18f, 5f)
+            }
+            HEART -> {
+                moveTo(12f, 20f); lineTo(4f, 12f); lineTo(4f, 8f); lineTo(8f, 4f); lineTo(12f, 8f)
+                lineTo(16f, 4f); lineTo(20f, 8f); lineTo(20f, 12f); close()
             }
         }
     }

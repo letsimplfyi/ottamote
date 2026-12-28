@@ -1,0 +1,70 @@
+name: Android
+
+# Checks every push and PR; on a v* tag it builds a signed release APK + AAB
+# and publishes a GitHub Release with the APK attached.
+#
+# Production signing (optional repo secrets):
+#   OTTAMOTE_KEYSTORE_BASE64  base64 of the release JKS
+#   OTTAMOTE_STORE_PASSWORD   keystore password
+#   OTTAMOTE_KEY_ALIAS        key alias
+#   OTTAMOTE_KEY_PASSWORD     key password
+# If unset, release builds use the CI debug signing config so tags still
+# produce installable artifacts; configure the four secrets before sharing widely.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
+      - name: Test and build
+        env:
+          OTTAMOTE_KEYSTORE_BASE64: ${{ secrets.OTTAMOTE_KEYSTORE_BASE64 }}
+          OTTAMOTE_STORE_PASSWORD: ${{ secrets.OTTAMOTE_STORE_PASSWORD }}
+          OTTAMOTE_KEY_ALIAS: ${{ secrets.OTTAMOTE_KEY_ALIAS }}
+          OTTAMOTE_KEY_PASSWORD: ${{ secrets.OTTAMOTE_KEY_PASSWORD }}
+        run: nix develop --command ottamote-gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:bundleRelease
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ottamote-apks
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ottamote-apks
+          path: dist
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            --title "Ottamote $TAG" \
+            --generate-notes \
+            dist/app/build/outputs/apk/release/app-release.apk \
+            dist/app/build/outputs/bundle/release/app-release.aab

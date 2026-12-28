@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 internal class RemoteClient(
     private val host: String,
     private val identity: ClientIdentity,
-    private val peerCertificate: X509Certificate,
+    val peerCertificate: X509Certificate,
     private val onReady: (Boolean, String?) -> Unit,
 ) : Closeable {
     private val closed = AtomicBoolean(false)

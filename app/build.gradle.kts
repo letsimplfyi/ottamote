@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -28,6 +30,33 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    signingConfigs {
+        create("release") {
+            val encoded = System.getenv("OTTAMOTE_KEYSTORE_BASE64")
+            if (!encoded.isNullOrBlank()) {
+                val keystore = rootProject.layout.buildDirectory.file("ottamote-release.jks").get().asFile
+                keystore.writeBytes(Base64.getDecoder().decode(encoded))
+                storeFile = keystore
+                storePassword = System.getenv("OTTAMOTE_STORE_PASSWORD")
+                keyAlias = System.getenv("OTTAMOTE_KEY_ALIAS")
+                keyPassword = System.getenv("OTTAMOTE_KEY_PASSWORD")
+            } else {
+                val debugConfig = signingConfigs.getByName("debug")
+                storeFile = debugConfig.storeFile
+                storePassword = debugConfig.storePassword
+                keyAlias = debugConfig.keyAlias
+                keyPassword = debugConfig.keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+        }
     }
 
     packaging {
