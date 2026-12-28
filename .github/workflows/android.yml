@@ -63,8 +63,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" \
-            --title "Ottamote $TAG" \
-            --generate-notes \
-            dist/app/build/outputs/apk/release/app-release.apk \
-            dist/app/build/outputs/bundle/release/app-release.aab
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              dist/app/build/outputs/apk/release/app-release.apk \
+              dist/app/build/outputs/bundle/release/app-release.aab --clobber
+          else
+            gh release create "$TAG" \
+              --title "Ottamote $TAG" \
+              --generate-notes \
+              dist/app/build/outputs/apk/release/app-release.apk \
+              dist/app/build/outputs/bundle/release/app-release.aab
+          fi

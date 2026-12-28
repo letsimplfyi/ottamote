@@ -132,9 +132,8 @@ internal class TvDiscovery(context: Context) : Closeable {
             if (value.isNotBlank()) return value
         }
         return info.serviceName
-            .replace("_$SERVICE_TYPE", "", ignoreCase = true)
-            .replace("_$SERVICE_TYPE.local.", "", ignoreCase = true)
-            .trim('-', '_')
+            .replace(Regex("\\.?_androidtvremote2\\._tcp(\\.local)?\\.?", RegexOption.IGNORE_CASE), "")
+            .trim('-', '_', '.', ' ')
             .ifBlank { "Android TV" }
     }
 
